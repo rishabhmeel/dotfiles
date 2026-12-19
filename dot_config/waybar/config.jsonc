@@ -1,0 +1,137 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "spacing": 5,
+  "margin-top": 2,
+  "margin-left": 8,
+  "margin-right": 8,
+  "modules-left": [
+    "custom/launcher",
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "mpris",
+    "network",
+    "bluetooth",
+    "pulseaudio",
+    "battery"
+  ],
+  "custom/launcher": {
+    "format": "󰣇",
+    "tooltip": false,
+    "on-click": "qs ipc call powermenu toggle",
+    "on-click-right": "qs ipc call launcher apps"
+  },
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "format-icons": {
+      "active": "●",
+      "default": "○",
+      "urgent": "●"
+    },
+    "on-click": "activate",
+    "sort-by-number": true,
+    "on-click-middle": "close",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 38,
+    "separate-outputs": true,
+    "rewrite": {
+      "(.*) — Mozilla Firefox": "Firefox — $1",
+      "(.*) - Mozilla Firefox": "Firefox — $1"
+    }
+  },
+  "clock": {
+    "format": "{:%I:%M %p}",
+    "tooltip-format": "{:%A, %d %B %Y}",
+    "interval": 30
+  },
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰝟  Muted",
+    "format-icons": {
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "scroll-step": 5,
+    "tooltip": true
+  },
+  "battery": {
+    "format": "{icon}  {capacity}%",
+    "format-charging": "󰂄  {capacity}%",
+    "format-plugged": "󰚥  {capacity}%",
+    "format-icons": [
+      "󰂎",
+      "󰁺",
+      "󰁻",
+      "󰁼",
+      "󰁽",
+      "󰁾",
+      "󰁿",
+      "󰂀",
+      "󰂁",
+      "󰂂",
+      "󰁹"
+    ],
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "tooltip-format": "{timeTo}"
+  },
+  "mpris": {
+    "format": "{player_icon}  {artist} — {title} {status_icon}",
+    "format-paused": "{player_icon}  {artist} — {title} {status_icon}",
+    "player-icons": {
+      "default": "󰝚",
+      "spotify": ""
+    },
+    "status-icons": {
+      "playing": "󰏤",
+      "paused": "󰐊",
+      "stopped": "󰓛"
+    },
+    "interval": 2,
+    "artist-len": 16,
+    "title-len": 24,
+    "max-length": 42,
+    "tooltip": true,
+    "tooltip-format": "{player} — {artist} — {title}",
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next",
+    "on-click-middle": "playerctl previous"
+  },
+  "network": {
+    "interface": "wlp*",
+    "format-wifi": "󰤨  {essid}",
+    "format-ethernet": "󰈀  {ifname}",
+    "format-disconnected": "󰤭  Disconnected",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname}",
+    "max-length": 24,
+    "on-click": "kitty --title Network -e nmtui",
+    "on-click-right": "nm-connection-editor"
+  },
+  "bluetooth": {
+    "format": " {status}",
+    "format-connected": " connected",
+    "format-disabled": "󰂲 off",
+    "on-click": "blueman-manager",
+    "tooltip": true
+  }
+}

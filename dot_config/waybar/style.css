@@ -1,0 +1,152 @@
+/* Waybar in the 43PR / Quickshell look: same modules, layout and pill shapes
+   as before, every colour from the theme palette (colors.css, written by
+   ~/.config/43pr/bin/theme.py), so wallpaper/preset/dark-light changes apply
+   here exactly like they do in Quickshell. */
+@import "colors.css";
+
+* {
+    font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "Symbols Nerd Font", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @wb_text;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background: transparent;
+}
+
+/* Pills: translucent panel surface + thin accent outline (Quickshell bar style). */
+#custom-launcher,
+#workspaces,
+#window,
+#clock,
+#mpris,
+#network,
+#bluetooth,
+#pulseaudio,
+#battery {
+    background: alpha(@wb_panel, 0.80);
+    color: @wb_text;
+    margin: 3px 2px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid alpha(@wb_accent, 0.30);
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+#custom-launcher {
+    color: @wb_accent;
+    padding: 0 10px;
+}
+
+#workspaces {
+    padding: 0 4px;
+}
+
+#workspaces button {
+    color: @wb_text_dim;
+    background: transparent;
+    padding: 0 7px;
+    margin: 2px 1px;
+    border-radius: 999px;
+    min-width: 12px;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+#workspaces button.active {
+    color: @wb_bg;
+    background: @wb_accent;
+}
+
+#workspaces button.urgent {
+    color: @wb_bg;
+    background: @wb_danger;
+}
+
+#workspaces button:hover {
+    color: @wb_text;
+    background: alpha(@wb_accent, 0.18);
+    box-shadow: none;
+}
+
+#workspaces button.active:hover {
+    color: @wb_bg;
+    background: @wb_accent;
+}
+
+#window {
+    color: @wb_text_dim;
+    padding: 0 10px;
+}
+
+#clock {
+    color: @wb_text;
+    padding: 0 12px;
+    font-weight: 600;
+}
+
+#mpris,
+#network,
+#bluetooth,
+#pulseaudio,
+#battery {
+    color: @wb_text;
+}
+
+#mpris.paused,
+#network.disconnected,
+#bluetooth.disabled,
+#bluetooth.off,
+#pulseaudio.muted {
+    color: @wb_text_faint;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: @wb_ok;
+}
+
+#battery.warning {
+    color: @wb_accent2;
+    border-color: alpha(@wb_accent2, 0.55);
+}
+
+#battery.critical {
+    color: @wb_bg;
+    background: alpha(@wb_danger, 0.90);
+    border-color: @wb_danger;
+}
+
+
+tooltip {
+    background: alpha(@wb_card, 0.97);
+    color: @wb_text;
+    border: 1px solid alpha(@wb_accent, 0.30);
+    border-radius: 10px;
+    padding: 5px;
+}
+
+tooltip label {
+    color: @wb_text;
+}
+
+
+/* Hover feedback for clickable pills: lift to the card surface, stronger outline. */
+#custom-launcher:hover,
+#mpris:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#battery:hover {
+    background: alpha(@wb_card, 0.92);
+    border-color: alpha(@wb_accent, 0.60);
+}

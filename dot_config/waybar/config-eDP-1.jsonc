@@ -1,0 +1,6 @@
+// Per-monitor Waybar instance (so Super+B can hide one screen's bar alone).
+// Everything else comes from config.jsonc.
+{
+  "include": ["~/.config/waybar/config.jsonc"],
+  "output": "eDP-1"
+}
