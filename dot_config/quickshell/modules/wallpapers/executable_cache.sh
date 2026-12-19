@@ -35,7 +35,7 @@ find -L "$root" -maxdepth 2 -type f \( \
     -iname "*.mkv" -o \
     -iname "*.webm" -o \
     -iname "*.mov" \
-\) | while read -r img; do
+\) | { while read -r img; do
 
     filename=$(basename "$img")
     rel="${img#"$root"/}"              # pic.jpg or Anime/pic.jpg
@@ -88,3 +88,13 @@ find -L "$root" -maxdepth 2 -type f \( \
         done
     fi
 done
+wait    # thumbnails run in the background; finish them before exiting
+}
+
+# Drop thumbnails whose wallpaper was deleted or renamed
+find "${cache_path%/}" -type f | while read -r thumb; do
+    rel="${thumb#"${cache_path%/}"/}"
+    rel="${rel%.preview.gif}"
+    [[ -e "$root/$rel" ]] || rm -f "$thumb"
+done
+find "${cache_path%/}" -mindepth 1 -type d -empty -delete

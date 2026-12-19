@@ -1,0 +1,9 @@
+[Unit]
+Description=Generate wallpaper picker thumbnails
+
+[Service]
+Type=oneshot
+# Let a batch of copies finish before scanning
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=/usr/bin/bash %h/.config/quickshell/modules/wallpapers/cache.sh %h/.config/quickshell/modules/wallpapers
+Nice=10

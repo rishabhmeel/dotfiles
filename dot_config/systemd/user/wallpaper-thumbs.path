@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch ~/Pictures/Wallpapers for new or removed wallpapers
+
+[Path]
+PathChanged=%h/Pictures/Wallpapers
+MakeDirectory=yes
+Unit=wallpaper-thumbs.service
+
+[Install]
+WantedBy=default.target
