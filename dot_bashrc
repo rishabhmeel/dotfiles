@@ -13,7 +13,17 @@ alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
 
 export PATH="$HOME/.local/bin:$PATH"
-fastfetch
+# fastfetch only as wide as the terminal allows:
+# logo + info when there's room, info only when narrower, nothing when tiny
+_fetch() {
+    local cols; cols=$(tput cols 2>/dev/null || echo 80)
+    if (( cols >= 100 )); then
+        fastfetch
+    elif (( cols >= 58 )); then
+        fastfetch --logo none
+    fi
+}
+_fetch
 
 alias fish='asciiquarium'
 
