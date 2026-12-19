@@ -1,0 +1,119 @@
+#
+# ~/.bashrc
+#
+
+# SSH agent: gcr (gnome-keyring), only where its socket is running
+[ -z "$SSH_AUTH_SOCK" ] && [ -S "$XDG_RUNTIME_DIR/gcr/ssh" ] && export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+PS1='[\u@\h \W]\$ '
+
+export PATH="$HOME/.local/bin:$PATH"
+fastfetch
+
+alias fish='asciiquarium'
+
+
+labssh() {
+    if [[ $# -lt 2 ]]; then
+        echo "Usage: labssh <username> <hostname> [ssh arguments]"
+        return 1
+    fi
+
+    local user="$1"
+    local host="$2"
+    shift 2
+
+    local password_file="$HOME/.config/ssh/${user}_password"
+
+    if [[ ! -f "$password_file" ]]; then
+        echo "Password file not found: $password_file"
+        return 1
+    fi
+
+    sshpass -f "$password_file" ssh \
+        -o PreferredAuthentications=password \
+        -o PubkeyAuthentication=no \
+        -o StrictHostKeyChecking=accept-new \
+        "${user}@${host}.cse.iitb.ac.in" "$@"
+}
+
+
+# Shift system clock forward by N hours (default 12)
+timeshift_fwd() {
+    if [ "$(timedatectl show -p NTPSynchronized --value)" != "yes" ]; then
+        echo "Clock already shifted (or NTP not synced). Run timeshift_undo first."
+        return 1
+    fi
+    local hrs="${1:-12}"
+    sudo timedatectl set-ntp false || return 1
+    sudo timedatectl set-time "$(date -d "+${hrs} hours" '+%Y-%m-%d %H:%M:%S')"
+    date
+}
+
+
+# Restore real time via NTP
+timeshift_undo() {
+    sudo timedatectl set-ntp true
+    sudo systemctl restart systemd-timesyncd
+    echo "Waiting for sync..."
+    until [ "$(timedatectl show -p NTPSynchronized --value)" = "yes" ]; do
+        sleep 1
+    done
+    echo "Synced."
+    date
+}
+
+
+
+
+# Tailscale exit node toggles
+alias tail-exit-on='tailscale set --exit-node=100.89.107.59 --exit-node-allow-lan-access=true && echo "Exit node ON (hp)"'
+alias tail-exit-off='tailscale set --exit-node= && echo "Exit node OFF"'
+
+# opencode
+export PATH=/home/rishabhmeel/.opencode/bin:$PATH
+
+
+
+
+# rsync-auto push|pull <project> [extra rsync flags]
+rsync-auto() {
+  local dir=$1 proj=${2%/}
+  if [[ ! $dir =~ ^(push|pull)$ || -z $proj ]]; then
+    echo "usage: rsync-auto push|pull <project> [rsync flags]"; return 1
+  fi
+  shift 2
+
+  local host=rishabhmeel@hp
+  local local_path=~/projects/$proj/
+  local remote_path=$host:projects/$proj/
+  local excl=(--exclude '__pycache__' --exclude '*.pyc' --exclude '.venv' --exclude 'venv'
+              --exclude 'node_modules' --exclude '.mypy_cache' --exclude '.pytest_cache'
+              --exclude '.DS_Store')
+
+  if [[ $dir == push ]]; then
+    [[ -d $local_path ]] || { echo "no such local project: $local_path"; return 1; }
+    rsync -auvhP "${excl[@]}" "$@" "$local_path" "$remote_path"
+  else
+    rsync -auvhP "${excl[@]}" "$@" "$remote_path" "$local_path"
+  fi
+}
+
+# tab-complete project names from ~/projects
+_rsync_auto_complete() {
+  [[ $COMP_CWORD -eq 1 ]] && COMPREPLY=($(compgen -W "push pull" -- "${COMP_WORDS[1]}"))
+  [[ $COMP_CWORD -eq 2 ]] && COMPREPLY=($(cd ~/projects && compgen -d -- "${COMP_WORDS[2]}"))
+}
+complete -F _rsync_auto_complete rsync-auto
+
+
+
+alias hibernate='systemctl hibernate'
+
+# Rotate images/GIFs/videos in place
+alias rotate='bash ~/.config/43pr/bin/rotate.sh'
