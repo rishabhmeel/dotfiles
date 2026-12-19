@@ -64,7 +64,9 @@ Scope {
     }
 
     // PAM service from /etc/pam.d ("login" doesn't depend on hyprlock being installed)
-    readonly property string pamConfig: "login"
+    // Local patch: my PIN. /etc/pam.d/hyprlock-pin runs ~/.config/hypr/pin-check.sh
+    // (salted sha256 against ~/.config/hypr/.pin_hash), so the lock takes the PIN.
+    readonly property string pamConfig: "hyprlock-pin"
 
     // users offered by the switch button (regular accounts, you first)
     property var users: []
