@@ -1,0 +1,16 @@
+[core]
+	autocrlf = input
+[user]
+	name = Rishabh Meel
+	email = meelrishabh4761@gmail.com
+	signingkey = /home/rishabhmeel/.ssh/id_ed25519.pub
+[init]
+	defaultBranch = main
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[tag]
+	gpgSign = true
+[gpg "ssh"]
+	allowedSignersFile = /home/rishabhmeel/.config/git/allowed_signers

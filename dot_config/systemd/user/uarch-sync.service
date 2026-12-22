@@ -1,0 +1,11 @@
+[Unit]
+Description=Two-way sync of uarch-attacks with ham (Unison)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/unison uarch -ui text
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
