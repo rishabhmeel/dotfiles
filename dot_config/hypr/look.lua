@@ -13,6 +13,9 @@ function ThemeBorders()
 end
 
 hl.config({ render = { expand_undersized_textures = false}})
+-- Local change: stop display modesets (black screen) when a video goes fullscreen.
+-- cm_auto_hdr = 0 also means fullscreen HDR content no longer switches the panel to HDR.
+hl.config({ render = { send_content_type = false, cm_auto_hdr = 0 } })
 hl.config({
     general = {
         gaps_in = 4,

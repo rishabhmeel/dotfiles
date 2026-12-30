@@ -41,6 +41,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar -c ~/.config/waybar/config-HDMI-A-1.jsonc")
     -- Idle: lock with the Quickshell lock screen, OLED screen-off (hypridle.conf).
     hl.exec_cmd("hypridle")
+    -- Laptop panel: 240 Hz plugged in, 60 Hz on battery.
+    hl.exec_cmd("~/.config/hypr/scripts/power-refresh.sh")
 end)
 
 ---- ENVIRONMENT VARIABLES ----

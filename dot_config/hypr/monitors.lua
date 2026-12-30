@@ -14,12 +14,31 @@
 -- NOTE: `disabled = false` must be explicit. At runtime, re-applying a
 -- profile to an output that was previously disabled only re-enables it if
 -- the field is present; omitting it leaves the output disabled.
+-- Laptop refresh rate follows the charger: 240 Hz plugged in, 60 Hz on battery.
+-- scripts/power-refresh.sh calls DisplayMode.syncPower() when that changes.
+local function laptopMode(online)
+    if online == nil then
+        local f = io.open("/sys/class/power_supply/ADP0/online", "r")
+        if f then
+            online = f:read("*l") ~= "0"
+            f:close()
+        else
+            online = true
+        end
+    end
+    return online and "2560x1600@240" or "2560x1600@60"
+end
+
 local laptopProfile = {
     output   = "eDP-1",
-    mode     = "2560x1600@240",
+    mode     = laptopMode(),
     position = "0x0",
     scale    = "1.6",
     disabled = false,
+    -- SDR by default; toggleHdr() below switches these (Super+Alt+H).
+    cm       = "srgb",
+    bitdepth = 8,
+    sdr_max_luminance = 80,
 }
 
 -- External ViewSonic on HDMI (wired to the Nvidia dGPU), placed right of the laptop.
@@ -367,5 +386,37 @@ hl.on("monitor.added", onMonitorChange)
 -- and currentDisplayMode are defined above, so ordering is valid in Lua.
 applyWorkspaceRules(currentDisplayMode())
 
--- Used by keybinds.lua (Super+D / Super+Shift+D).
-DisplayMode = { next = nextDisplayMode, prev = prevDisplayMode }
+-- Re-read the charger state and update the laptop's refresh rate. The shared
+-- profile is updated too, so Super+D and hotplug keep the right rate. If the
+-- panel is off (or being turned off), it stays off and gets the rate later.
+-- `online` (true/false) overrides the charger state, for testing.
+local function syncPower(online)
+    laptopProfile.mode = laptopMode(online)
+    if displaySwitching and wantedMode == "external_only" then return end
+    -- Already at the right rate: do nothing, so an unlock never blinks the screen.
+    local laptop = findActiveMonitor("eDP-1")
+    local want = tonumber(laptopProfile.mode:match("@(%d+)"))
+    if laptop and math.abs((laptop.refresh_rate or 0) - want) > 1 then
+        hl.monitor(laptopProfile)
+    end
+end
+
+-- Laptop panel HDR on/off. Always starts off (also after a config reload).
+-- The shared profile is updated, so Super+D and charger changes keep the choice.
+local function toggleHdr()
+    if displaySwitching then return end
+    if not findActiveMonitor("eDP-1") then
+        notifyDisplay("Laptop screen is off - HDR not changed")
+        return
+    end
+    local on = laptopProfile.cm ~= "hdr"
+    laptopProfile.cm = on and "hdr" or "srgb"
+    laptopProfile.bitdepth = on and 10 or 8
+    laptopProfile.sdr_max_luminance = on and 200 or 80  -- normal content is dim in HDR at 80
+    hl.monitor(laptopProfile)
+    notifyDisplay(on and "HDR on" or "HDR off")
+end
+
+-- next/prev: keybinds.lua (Super+D / Super+Shift+D). syncPower: power-refresh.sh.
+-- toggleHdr: keybinds.lua (Super+Alt+H).
+DisplayMode = { next = nextDisplayMode, prev = prevDisplayMode, syncPower = syncPower, toggleHdr = toggleHdr }

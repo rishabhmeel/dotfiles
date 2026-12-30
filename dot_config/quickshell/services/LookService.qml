@@ -51,6 +51,10 @@ Singleton {
         || (hasBattery && batteryStatus === "Discharging" && batteryPercent <= lowBatteryPercent)
     readonly property bool animationsEnabled: animationMode === "on" || (animationMode === "auto" && !lowPower)
 
+    // Local patch: blur and shadows are off on battery and return to the chosen
+    // effects level when plugged in. effectsLevel itself (the saved choice) is kept.
+    readonly property bool effectsOn: effectsLevel !== "off" && !UPower.onBattery
+
     function setProfile(id) {
         if (id === "power-saver") PowerProfiles.profile = PowerProfile.PowerSaver
         else if (id === "balanced") PowerProfiles.profile = PowerProfile.Balanced
@@ -230,7 +234,7 @@ Singleton {
 
     function lookStatements() {
         const l = look
-        const fxOn = effectsLevel !== "off"
+        const fxOn = effectsOn
         const high = effectsLevel === "high"
 
         const blur = {
@@ -314,6 +318,8 @@ Singleton {
 
     // Effective animation state depends on power state (battery, power profile).
     onAnimationsEnabledChanged: { applyTimer.restart(); saveTimer.restart() }
+    // Same for blur/shadows when the charger is plugged in or out.
+    onEffectsOnChanged: { applyTimer.restart(); saveTimer.restart() }
 
     // Background opacity affects the blur threshold cap.
     Connections {

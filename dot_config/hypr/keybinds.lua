@@ -285,6 +285,7 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", actio
 if DisplayMode then                                   -- defined in monitors.lua (laptop only)
     hl.bind(mainMod .. " + D", DisplayMode.next)
     hl.bind(mainMod .. " + SHIFT + D", DisplayMode.prev)
+    hl.bind(mainMod .. " + ALT + H", DisplayMode.toggleHdr)    -- laptop panel HDR on/off
 end
 
 ------------------------------------------

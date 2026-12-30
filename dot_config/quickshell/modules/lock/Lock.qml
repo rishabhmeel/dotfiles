@@ -709,8 +709,11 @@ Scope {
         fadeOutTimer.restart()
     }
     function finishFadeOut() {
-        if (sessionLock.locked) sessionLock.locked = false
-        else previewing = false
+        if (sessionLock.locked) {
+            sessionLock.locked = false
+            // Local patch: charger may have changed while asleep; re-sync 60/240 Hz.
+            Quickshell.execDetached(["hyprctl", "eval", "DisplayMode.syncPower()"])
+        } else previewing = false
         settingsOpen = false
         unlocking = false
         resetInput()
